@@ -18,7 +18,7 @@ def heuristic(node: TilesNode) -> int:
     for i in range(1, 16):
         
         current_row, current_col = None, None
-        goal_row, goal_col = i // 4, i % 4
+        goal_row, goal_col = (i-1) // 4, (i-1) % 4
         
         for row_idx, row in enumerate(node.state):
             for col_idx, tile_value in enumerate(row):
@@ -46,10 +46,20 @@ def AStar(root, heuristic: callable) -> TilesNode or None:  # type: ignore
     explored = set()
     g_score = {root: 0}
     f_score = {root: heuristic(root)}
-
+    
     while not unexplored.empty():
-        raise NotImplementedError(
-            "Implement the rest of this function as part of the assignment."
-        )
+        
+        current_queue = unexplored.get()
+        
+        current_node = current_queue[2]
+        current_score = current_queue[0]
+        parent_g_score = current_queue[3]
+
+        if(current_node.is_goal()):
+            return current_node.get_path()
+        
+        else:
+            for child in current_node.get_children():
+                unexplored.put(heuristic(child) + parent_g_score + 1, ++counter, current_node, parent_g_score + 1)
 
     return None  # return None if no path was found

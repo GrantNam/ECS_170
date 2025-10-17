@@ -22,9 +22,31 @@ class TilesNode:
     ):
         self.state = state
         self.parent = parent
-
     def is_goal(self) -> bool:
-        raise NotImplementedError("Implement this function as part of the assignment.")
+        
+        misplaced_count = 0
+
+        for i in range(1, 16):
+            
+            current_row, current_col = None, None
+            goal_row, goal_col = (i-1) // 4, (i-1) % 4
+            
+            for row_idx, row in enumerate(self.state):
+                for col_idx, tile_value in enumerate(row):
+                    if tile_value == i:
+                        current_row, current_col = row_idx, col_idx
+                        break
+                if current_row is not None:
+                    break
+
+            misplaced_count += abs(current_row - goal_row) + abs(current_col - goal_col)
+    
+            if(misplaced_count > 0):
+                return False
+    
+        return True
+        
+        #raise NotImplementedError("Implement this function as part of the assignment.")
 
     def find_empty_space(self) -> tuple[int, int]:
         """Helper function to find the empty space in the current state.
@@ -59,7 +81,26 @@ class TilesNode:
         return new_state
 
     def get_children(self) -> list["TilesNode"]:
-        raise NotImplementedError("Implement this function as part of the assignment.")
+        
+        children = []
+        
+        empty_space = self.find_empty_space()
+        
+        if(empty_space[0] - 1 >= 0 and empty_space[0] - 1 < 4):
+            new_node = TilesNode(self.swap_tiles(empty_space[0], empty_space[1], empty_space[0] - 1, empty_space[1]), self)
+            children.append(new_node)
+        if(empty_space[0] + 1 >= 0 and empty_space[0] + 1 < 4):
+            new_node = TilesNode(self.swap_tiles(empty_space[0], empty_space[1], empty_space[0] + 1, empty_space[1]), self)
+            children.append(new_node)
+        if(empty_space[1] - 1 >= 0 and empty_space[1] - 1 < 4):
+            new_node = TilesNode(self.swap_tiles(empty_space[0], empty_space[1], empty_space[0], empty_space[1] - 1), self, self.g_score + 1)
+            children.append(new_node)
+        if(empty_space[1] + 1 >= 0 and empty_space[1] + 1 < 4):
+            new_node = TilesNode(self.swap_tiles(empty_space[0], empty_space[1], empty_space[0], empty_space[1] + 1), self, self.g_score + 1)
+            children.append(new_node)
+            
+        return children
+        #raise NotImplementedError("Implement this function as part of the assignment.")
 
     def __str__(self):
         return "\n".join(" ".join(map(str, row)) for row in self.state)
